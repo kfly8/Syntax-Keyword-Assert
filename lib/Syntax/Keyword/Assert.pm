@@ -1,12 +1,14 @@
-package Syntax::Keyword::Assert 0.20;
+package Syntax::Keyword::Assert;
 
-use v5.14;
+use v5.24;
 use warnings;
 
 use Carp ();
 
+our $VERSION = "v0.200.0";
+
 require XSLoader;
-XSLoader::load( __PACKAGE__, our $VERSION );
+XSLoader::load( __PACKAGE__, $VERSION );
 
 sub import {
    my $pkg = shift;

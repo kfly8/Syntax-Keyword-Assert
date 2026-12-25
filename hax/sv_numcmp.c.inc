@@ -21,18 +21,7 @@ static int S_sv_numcmp_flags(pTHX_ SV *lhs, SV *rhs, U32 flags)
   }
 
   /* We'd like to call Perl_do_ncmp, except that isn't an exported API function */
-#ifndef HAVE_BOOL_SvIV_please_nomg
-  /* Before perl 5.18, SvIV_please_nomg() was void-returning */
-  SvIV_please_nomg(lhs);
-  SvIV_please_nomg(rhs);
-#endif
-  if(
-#ifdef HAVE_BOOL_SvIV_please_nomg
-    SvIV_please_nomg(rhs) && SvIV_please_nomg(lhs)
-#else
-    SvIOK(lhs) && SvIOK(rhs)
-#endif
-  ) {
+  if (SvIV_please_nomg(rhs) && SvIV_please_nomg(lhs)) {
     /* Compare as integers */
     switch((SvUOK(lhs) ? 1 : 0) | (SvUOK(rhs) ? 2 : 0)) {
       case 0: /* IV <=> IV */
