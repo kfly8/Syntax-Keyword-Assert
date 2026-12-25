@@ -1,6 +1,9 @@
 Revision history for Perl extension Syntax-Keyword-Assert
 
 {{$NEXT}}
+    - Fail <= and >= assertions for unordered comparisons with NaN.
+    - Honor Perl overloads in numeric and string comparison assertions.
+    - Fetch tied operands once and report the values used in the comparison.
     - Support and, or and xor in assertion conditions with optional messages.
     - Document that not and grep take the comma before the message.
     - Use variables in comparison examples and explain Perl's constant folding.
