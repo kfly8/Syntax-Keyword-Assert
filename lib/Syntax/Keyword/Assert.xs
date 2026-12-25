@@ -168,18 +168,83 @@ static OP *pp_assertbin(pTHX)
 }
 
 
-static int build_assert(pTHX_ OP **out, XSParseKeywordPiece *args[], size_t nargs, void *hookdata)
+static bool take_word(pTHX_ const char *word)
 {
-    // assert(EXPR, EXPR)
-    //
-    //  assert($x == 1)
-    //  assert($x == 1, "x is not 1");
-    //
-    // first EXPR is the condition, second is the message.
-    // error message is optional.
-    // if the condition is false, the message is printed and the program dies.
-    OP *condop = args[0]->op;
-    OP *msgop  = args[2] ? args[2]->op : NULL;
+    char *p = PL_parser->bufptr;
+    size_t len = strlen(word);
+    if ((size_t)(PL_parser->bufend - p) < len || !memEQ(p, word, len))
+        return FALSE;
+    if (p + len < PL_parser->bufend && (isWORDCHAR_A(p[len]) || !isASCII(p[len])))
+        return FALSE;
+    lex_read_to(p + len);
+    lex_read_space(0);
+    return TRUE;
+}
+
+static OP *parse_scalar_term(pTHX_ U32 flags)
+{
+    OP *op = parse_termexpr(flags);
+    if (PL_parser->error_count) {
+        op_free(op);
+        croak("Invalid assertion expression");
+    }
+    lex_read_space(0);
+    return op ? op_contextualize(op, G_SCALAR) : NULL;
+}
+
+/* Let Perl parse each term, including nested commas. A full expression
+ * would also consume the message comma, as would a leading "not". */
+static OP *parse_operand(pTHX)
+{
+    int negations = 0;
+    while (take_word(aTHX_ "not"))
+        negations++;
+    OP *op = parse_scalar_term(aTHX_ 0);
+    while (negations--)
+        op = newUNOP(OP_NOT, 0, op);
+    return op;
+}
+
+static OP *parse_conjunction(pTHX)
+{
+    OP *op = parse_operand(aTHX);
+    while (take_word(aTHX_ "and"))
+        op = newLOGOP(OP_AND, 0, op, parse_operand(aTHX));
+    return op;
+}
+
+static int parse_assert(pTHX_ OP **out, void *hookdata)
+{
+    bool parens = lex_peek_unichar(0) == '(';
+    OP *condop, *msgop = NULL;
+    if (parens) {
+        lex_read_unichar(0);
+        lex_read_space(0);
+        condop = parse_conjunction(aTHX);
+        while (1) {
+            if (take_word(aTHX_ "or"))
+                condop = newLOGOP(OP_OR, 0, condop, parse_conjunction(aTHX));
+            else if (take_word(aTHX_ "xor"))
+                condop = newBINOP(OP_XOR, 0, condop, parse_conjunction(aTHX));
+            else
+                break;
+        }
+        condop = op_contextualize(condop, G_SCALAR);
+    }
+    else {
+        condop = parse_scalar_term(aTHX_ 0);
+    }
+
+    if (lex_peek_unichar(0) == ',') {
+        lex_read_unichar(0);
+        lex_read_space(0);
+        msgop = parse_scalar_term(aTHX_ PARSE_OPTIONAL);
+    }
+    if (parens && lex_read_unichar(0) != ')') {
+        op_free(condop);
+        op_free(msgop);
+        croak("Expected ')' after assertion");
+    }
 
     if (assert_enabled) {
         if (msgop) {
@@ -225,15 +290,7 @@ static int build_assert(pTHX_ OP **out, XSParseKeywordPiece *args[], size_t narg
 
 static const struct XSParseKeywordHooks hooks_assert = {
   .permit_hintkey = "Syntax::Keyword::Assert/assert",
-  .pieces = (const struct XSParseKeywordPieceType[]) {
-    XPK_ARGS(
-      XPK_TERMEXPR_SCALARCTX,
-      XPK_OPTIONAL(XPK_COMMA),
-      XPK_TERMEXPR_SCALARCTX_OPT
-    ),
-    {0}
-  },
-  .build = &build_assert,
+  .parse = &parse_assert,
 };
 
 MODULE = Syntax::Keyword::Assert    PACKAGE = Syntax::Keyword::Assert
