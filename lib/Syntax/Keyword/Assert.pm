@@ -76,7 +76,7 @@ When assertions are disabled, the C<assert> are completely ignored at compile ph
     assert(EXPR)
     assert(EXPR, MESSAGE)
 
-EXPR can be any scalar expression, including one that uses C<and>, C<or>, C<xor>, or C<not>.
+EXPR can be any scalar expression, including one that uses C<and>, C<or> or C<xor>.
 
 If EXPR is truthy in scalar context, then happens nothing. Otherwise, it dies with a user-friendly error message.
 
@@ -87,7 +87,7 @@ Here are some examples:
     assert($count != 123);       # => Assertion failed (123 != 123)
     assert($x > 10);             # => Assertion failed (1 > 10)
 
-Perl folds a comparison of two literals before C<assert> sees it, so C<< assert(1 > 10) >> reports C<Assertion failed (false)>.
+Perl folds a comparison of two literals before C<assert> sees it, so the message of C<< assert(1 > 10) >> shows the folded result, such as C<false>, instead of the operands.
 
 You can provide a custom error message as the second argument:
 

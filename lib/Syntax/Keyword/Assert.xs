@@ -192,17 +192,11 @@ static OP *parse_scalar_term(pTHX_ U32 flags)
     return op ? op_contextualize(op, G_SCALAR) : NULL;
 }
 
-/* Let Perl parse each term, including nested commas. A full expression
- * would also consume the message comma, as would a leading "not". */
+/* Let Perl parse each term, including nested commas: a full expression
+ * would also consume the comma before the message. */
 static OP *parse_operand(pTHX)
 {
-    int negations = 0;
-    while (take_word(aTHX_ "not"))
-        negations++;
-    OP *op = parse_scalar_term(aTHX_ 0);
-    while (negations--)
-        op = newUNOP(OP_NOT, 0, op);
-    return op;
+    return parse_scalar_term(aTHX_ 0);
 }
 
 static OP *parse_conjunction(pTHX)
