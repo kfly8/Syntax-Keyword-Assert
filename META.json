@@ -65,7 +65,7 @@
          "web" : "https://github.com/kfly8/Syntax-Keyword-Assert"
       }
    },
-   "version" : "v0.200.0",
+   "version" : "v0.201.0",
    "x_authority" : "cpan:KFLY",
    "x_contributors" : [
       "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"
