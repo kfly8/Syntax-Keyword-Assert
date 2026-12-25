@@ -2,6 +2,7 @@ Revision history for Perl extension Syntax-Keyword-Assert
 
 {{$NEXT}}
     - Support and, or and xor in assertion conditions with optional messages.
+    - Document that not and grep take the comma before the message.
     - Use variables in comparison examples and explain Perl's constant folding.
     - Require Perl 5.24, use versions like v1.2.3, and release via GitHub Actions.
 

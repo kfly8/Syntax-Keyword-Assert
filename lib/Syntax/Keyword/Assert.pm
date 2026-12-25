@@ -78,6 +78,8 @@ When assertions are disabled, the C<assert> are completely ignored at compile ph
 
 EXPR can be any scalar expression, including one that uses C<and>, C<or> or C<xor>.
 
+As in any call, an operator that takes a list, such as C<not> or C<grep>, takes the comma after it too, so the message is read as part of its arguments. Put such an expression in parentheses: C<< assert((grep { $_ } @items), "no item") >>.
+
 If EXPR is truthy in scalar context, then happens nothing. Otherwise, it dies with a user-friendly error message.
 
 Here are some examples:

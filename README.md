@@ -39,6 +39,8 @@ assert(EXPR, MESSAGE)
 
 EXPR can be any scalar expression, including one that uses `and`, `or` or `xor`.
 
+As in any call, an operator that takes a list, such as `not` or `grep`, takes the comma after it too, so the message is read as part of its arguments. Put such an expression in parentheses: `assert((grep { $_ } @items), "no item")`.
+
 If EXPR is truthy in scalar context, then happens nothing. Otherwise, it dies with a user-friendly error message.
 
 Here are some examples:
