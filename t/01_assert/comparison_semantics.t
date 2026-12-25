@@ -88,7 +88,8 @@ subtest 'fetch and evaluate each operand once' => sub {
     ok lives { assert($x lt $y) };
     is [$left->[0], $right->[0]], [3, 4], 'one fetch each on success';
 
-    like dies { assert($x eq $y) }, qr/^Assertion failed \(3 eq 4\)/, 'string comparison values';
+    # Before Perl 5.36, a number compared as a string is shown quoted
+    like dies { assert($x eq $y) }, qr/^Assertion failed \("?3"? eq "?4"?\)/, 'string comparison values';
     is [$left->[0], $right->[0]], [4, 5], 'one fetch each on string failure';
 
     my ($i, $j) = (0, 0);
