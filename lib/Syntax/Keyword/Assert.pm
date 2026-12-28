@@ -34,9 +34,9 @@ sub apply {
    @syms or @syms = qw( assert );
 
    my %syms = map { $_ => 1 } @syms;
-   $cb->( "Syntax::Keyword::Assert/assert" ) if delete $syms{assert};
+   $cb->( "Syntax::Keyword::Assert/assert" ) if delete $syms{assert}; 
 
-   Carp::croak "Unrecognised import symbols @{[ keys %syms ]}" if keys %syms;
+   Carp::croak "Unrecognised import symbols @{[ keys %syms ]}" if keys %syms; 
 }
 
 1;
