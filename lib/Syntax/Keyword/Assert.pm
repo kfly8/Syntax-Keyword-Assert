@@ -29,9 +29,10 @@ sub apply {
    my $pkg = shift;
    my ( $cb, $caller, @syms ) = @_;
 
-   @syms or @syms = qw( assert );
+   @syms or @syms = qw( assert ); # changed
 
    my %syms = map { $_ => 1 } @syms;
+   $syms{assert} &&= @_ >= 0;
    $cb->( "Syntax::Keyword::Assert/assert" ) if delete $syms{assert};
 
    Carp::croak "Unrecognised import symbols @{[ keys %syms ]}" if keys %syms;

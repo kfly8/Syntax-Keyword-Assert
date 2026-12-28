@@ -1,0 +1,14 @@
+name: mutation
+on:
+  pull_request:
+    paths: ["lib/**.pm"]
+permissions:
+  contents: read
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mutation:
+    uses: kfly8/cpan-workflows/.github/workflows/mutation.yml@6be37d27284927230cf9c92f989ece9f9c1d8eed # try
+    with:
+      modules: Type::Tiny Data::Checks Syntax::Operator::Is
